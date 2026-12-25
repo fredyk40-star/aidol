@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,10 +13,13 @@ import {
   addVocabularyExample,
   createVocabulary,
   deleteVocabulary,
+  ensureStarterVocabularySeeded,
+  importVocabularyJson,
   importVocabularyPack,
   listAllExamples,
   listVocabulary,
   reviewVocabulary,
+  seedSampleVocabulary,
 } from '@/features/vocabulary/vocabulary-service';
 
 const LEVELS = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -57,6 +60,17 @@ export function VocabularyWorkspace() {
   const [exampleLines, setExampleLines] = useState('');
   const [packText, setPackText] = useState('');
   const [packResult, setPackResult] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const autoSeedStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (autoSeedStartedRef.current) return;
+    autoSeedStartedRef.current = true;
+    void ensureStarterVocabularySeeded().catch(() => {
+      // IndexedDB can be unavailable in restricted browser modes.
+    });
+  }, []);
 
   if (words === undefined || examples === undefined) {
     return <Skeleton className="h-48 w-full" />;
@@ -128,6 +142,38 @@ export function VocabularyWorkspace() {
       await addVocabularyExample(vocabularyId, sentence);
     } catch {
       setError('Could not add the example sentence.');
+    }
+  };
+
+  const handleSeed = async () => {
+    setSeeding(true);
+    setError(null);
+    setPackResult(null);
+    try {
+      const result = await seedSampleVocabulary();
+      setPackResult(`Loaded ${result.imported} starter word(s). Skipped ${result.skipped}.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not load sample words.');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const handleJsonFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    setPackResult(null);
+    try {
+      const content = await file.text();
+      const result = await importVocabularyJson(content);
+      setPackResult(`Imported ${result.imported} word(s) from ${file.name}. Skipped ${result.skipped}.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'JSON import failed.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -208,9 +254,14 @@ export function VocabularyWorkspace() {
           title="Your words"
           description={`${words.length} saved word${words.length === 1 ? '' : 's'}.`}
           action={
-            <Button size="sm" variant="secondary" onClick={() => setShowForm((v) => !v)}>
-              <PlusIcon width={14} height={14} /> Add word
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => void handleSeed()} disabled={seeding || busy}>
+                {seeding ? 'Loading…' : 'Load sample words'}
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => setShowForm((v) => !v)}>
+                <PlusIcon width={14} height={14} /> Add word
+              </Button>
+            </div>
           }
         />
         <CardBody className="space-y-4">
@@ -357,14 +408,25 @@ export function VocabularyWorkspace() {
       </Card>
 
       <Card>
-        <CardHeader title="Vocabulary pack import" description="Paste a topic-based vocabulary list. Lines use 'term: definition'." />
+        <CardHeader
+          title="Vocabulary pack import"
+          description="Paste a 'term: definition' list, paste a JSON array, or upload a .json vocabulary file."
+        />
         <CardBody className="space-y-3">
           <Textarea
-            label="Pack text"
+            label="Pack text or JSON"
             value={packText}
             onChange={(e) => setPackText(e.target.value)}
             className="min-h-40"
-            placeholder="Holiday\nAll-in package: a holiday where..."
+            placeholder={'Holiday\nAll-in package: a holiday where...\n\nOr JSON: [{"word": "resilient", "definition": "..."}]'}
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => void handleJsonFile(e)}
+            className="sr-only"
+            aria-label="Import vocabulary JSON file"
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -386,6 +448,14 @@ export function VocabularyWorkspace() {
               }}
             >
               Import pack
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy || seeding}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Upload JSON file
             </Button>
             {packResult ? <p className="text-sm text-content-muted">{packResult}</p> : null}
           </div>

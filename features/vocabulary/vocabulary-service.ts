@@ -1,9 +1,22 @@
 'use client';
 
+import { z } from 'zod';
 import { getDatabase } from '@/lib/db/database';
+import type { OutboxRecord, VocabularyExampleRecord, VocabularyRecord } from '@/lib/db/types';
 import type { ReviewRating } from '@/lib/review/sm2';
 import { DEFAULT_EASE_FACTOR, isDue, scheduleSm2 } from '@/lib/review/sm2';
-import { clamp, clampFloat, createStudyRecord, activeRows, deleteStudyRecord, nowIso, updateStudyRecord } from '@/lib/study/entity-store';
+import { ENTITY_DEFINITIONS, localToGenericPayload } from '@/lib/sync/entities';
+import {
+  activeRows,
+  baseFields,
+  clamp,
+  clampFloat,
+  createStudyRecord,
+  deleteStudyRecord,
+  nowIso,
+  updateStudyRecord,
+} from '@/lib/study/entity-store';
+import SAMPLE_VOCABULARY from '@/features/vocabulary/sample-vocabulary.json';
 
 export interface CreateVocabularyInput {
   word: string;
@@ -53,6 +66,65 @@ export async function listAllExamples() {
   return activeRows(getDatabase().vocabularyExamples);
 }
 
+function buildVocabularyData(input: CreateVocabularyInput, word: string): {
+  record: VocabularyRecord;
+  examples: VocabularyExampleRecord[];
+} {
+  const base = baseFields();
+  const source = input.source?.trim().slice(0, 200) || null;
+  const record: VocabularyRecord = {
+    ...base,
+    word,
+    phonetic: input.phonetic?.trim().slice(0, 120) || null,
+    partOfSpeech: input.partOfSpeech?.trim().slice(0, 40) || null,
+    definition: input.definition?.trim().slice(0, 2000) || null,
+    translation: input.translation?.trim().slice(0, 2000) || null,
+    level: input.level ?? null,
+    tags: (input.tags ?? []).map((tag) => tag.trim().slice(0, 40)).filter(Boolean).slice(0, 30),
+    source,
+    reviewState: 'new',
+    easeFactor: DEFAULT_EASE_FACTOR,
+    intervalDays: 0,
+    dueAt: base.createdAt,
+  };
+
+  const examples: VocabularyExampleRecord[] = [];
+  for (const [position, sentence] of (input.examples ?? []).entries()) {
+    const trimmed = sentence.trim().slice(0, 1000);
+    if (!trimmed) continue;
+    examples.push({
+      ...baseFields(),
+      vocabularyId: record.id,
+      sentence: trimmed,
+      source,
+      position,
+    });
+  }
+
+  return { record, examples };
+}
+
+function buildCreateOutboxRecord(
+  entity: 'vocabulary' | 'vocabularyExample',
+  record: VocabularyRecord | VocabularyExampleRecord,
+): OutboxRecord {
+  const timestamp = nowIso();
+  return {
+    id: crypto.randomUUID(),
+    entity,
+    entityId: record.id,
+    action: 'create',
+    payload: localToGenericPayload(ENTITY_DEFINITIONS[entity], record),
+    baseServerUpdatedAt: null,
+    baseServerVersion: null,
+    status: 'pending',
+    attempts: 0,
+    lastError: null,
+    nextAttemptAt: timestamp,
+    createdAt: timestamp,
+  };
+}
+
 export async function createVocabulary(input: CreateVocabularyInput) {
   const db = getDatabase();
   const word = input.word.trim().slice(0, 120);
@@ -63,36 +135,17 @@ export async function createVocabulary(input: CreateVocabularyInput) {
   );
   if (duplicate) throw new Error('This word is already in your vocabulary.');
 
-  const timestamp = nowIso();
-  const record = await createStudyRecord(
-    'vocabulary',
-    db.vocabulary,
-    {
-      word,
-      phonetic: input.phonetic?.trim().slice(0, 120) || null,
-      partOfSpeech: input.partOfSpeech?.trim().slice(0, 40) || null,
-      definition: input.definition?.trim().slice(0, 2000) || null,
-      translation: input.translation?.trim().slice(0, 2000) || null,
-      level: input.level ?? null,
-      tags: (input.tags ?? []).map((tag) => tag.trim().slice(0, 40)).filter(Boolean).slice(0, 30),
-      source: input.source?.trim().slice(0, 200) || null,
-      reviewState: 'new',
-      easeFactor: DEFAULT_EASE_FACTOR,
-      intervalDays: 0,
-      dueAt: timestamp,
-    },
-  );
+  const { record, examples } = buildVocabularyData(input, word);
+  const outboxRows: OutboxRecord[] = [
+    buildCreateOutboxRecord('vocabulary', record),
+    ...examples.map((example) => buildCreateOutboxRecord('vocabularyExample', example)),
+  ];
 
-  for (const [position, sentence] of (input.examples ?? []).entries()) {
-    const trimmed = sentence.trim().slice(0, 1000);
-    if (!trimmed) continue;
-    await createStudyRecord('vocabularyExample', db.vocabularyExamples, {
-      vocabularyId: record.id,
-      sentence: trimmed,
-      source: input.source?.trim().slice(0, 200) || null,
-      position,
-    });
-  }
+  await db.transaction('rw', [db.vocabulary, db.vocabularyExamples, db.outbox], async () => {
+    await db.vocabulary.add(record);
+    if (examples.length > 0) await db.vocabularyExamples.bulkAdd(examples);
+    await db.outbox.bulkAdd(outboxRows);
+  });
 
   return record;
 }
@@ -127,11 +180,107 @@ export async function addVocabularyExample(vocabularyId: string, sentence: strin
   });
 }
 
-export async function importVocabularyPack(text: string) {
+const vocabularyJsonSchema = z.array(
+  z.object({
+    word: z.string().min(1),
+    phonetic: z.string().optional(),
+    partOfSpeech: z.string().optional(),
+    definition: z.string().optional(),
+    translation: z.string().optional(),
+    level: z.string().nullable().optional(),
+    tags: z.array(z.string()).optional(),
+    source: z.string().optional(),
+    examples: z.array(z.string()).optional(),
+  }),
+);
+
+async function importVocabularyEntries(entries: CreateVocabularyInput[]) {
   const db = getDatabase();
+  return db.transaction('rw', [db.vocabulary, db.vocabularyExamples, db.outbox], async () => {
+    const existing = new Set((await activeRows(db.vocabulary)).map((row) => row.word.toLowerCase()));
+    const vocabRows: VocabularyRecord[] = [];
+    const exampleRows: VocabularyExampleRecord[] = [];
+    const outboxRows: OutboxRecord[] = [];
+    let skipped = 0;
+
+    for (const entry of entries) {
+      const word = entry.word.trim().slice(0, 120);
+      if (!word || existing.has(word.toLowerCase())) {
+        skipped += 1;
+        continue;
+      }
+
+      const { record, examples } = buildVocabularyData(entry, word);
+      vocabRows.push(record);
+      exampleRows.push(...examples);
+      outboxRows.push(buildCreateOutboxRecord('vocabulary', record));
+      for (const example of examples) {
+        outboxRows.push(buildCreateOutboxRecord('vocabularyExample', example));
+      }
+      existing.add(word.toLowerCase());
+    }
+
+    if (vocabRows.length > 0) await db.vocabulary.bulkAdd(vocabRows);
+    if (exampleRows.length > 0) await db.vocabularyExamples.bulkAdd(exampleRows);
+    if (outboxRows.length > 0) await db.outbox.bulkAdd(outboxRows);
+
+    return { imported: vocabRows.length, skipped };
+  });
+}
+
+const STARTER_SEEDED_KEY = 'vocabulary:starterSeeded';
+
+/** Loads the built-in CEFR starter vocabulary JSON, skipping words already saved. */
+export async function seedSampleVocabulary() {
+  return importVocabularyEntries(SAMPLE_VOCABULARY as CreateVocabularyInput[]);
+}
+
+/**
+ * Seeds starter vocabulary once when a device has no saved words yet.
+ * Records a local meta flag so words deleted by the user are not re-added.
+ */
+export async function ensureStarterVocabularySeeded() {
+  const db = getDatabase();
+  const alreadySeeded = await db.meta.get(STARTER_SEEDED_KEY);
+  if (alreadySeeded) return { imported: 0, skipped: 0 };
+
+  const existing = await activeRows(db.vocabulary);
+  if (existing.length > 0) {
+    await db.meta.put({ key: STARTER_SEEDED_KEY, value: nowIso() });
+    return { imported: 0, skipped: 0 };
+  }
+
+  const result = await seedSampleVocabulary();
+  await db.meta.put({ key: STARTER_SEEDED_KEY, value: nowIso() });
+  return result;
+}
+
+/** Parses and imports a JSON array of vocabulary entries. */
+export async function importVocabularyJson(jsonText: string) {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(jsonText);
+  } catch {
+    throw new Error('Invalid JSON. Expected an array of vocabulary word objects.');
+  }
+
+  const parsed = vocabularyJsonSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error('JSON must be an array of objects, each with at least a "word" string.');
+  }
+
+  return importVocabularyEntries(parsed.data);
+}
+
+export async function importVocabularyPack(text: string) {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('[')) {
+    return importVocabularyJson(trimmed);
+  }
+
   const lines = text.split(/\r?\n/);
+  const entries: CreateVocabularyInput[] = [];
   let topic = 'General';
-  let imported = 0;
   let skipped = 0;
 
   for (const rawLine of lines) {
@@ -157,24 +306,16 @@ export async function importVocabularyPack(text: string) {
       continue;
     }
 
-    const duplicate = (await activeRows(db.vocabulary)).some(
-      (row) => row.word.toLowerCase() === word.toLowerCase(),
-    );
-    if (duplicate) {
-      skipped += 1;
-      continue;
-    }
-
-    await createVocabulary({
+    entries.push({
       word,
       definition,
       tags: [topic],
       source: 'Vocabulary pack',
     });
-    imported += 1;
   }
 
-  return { imported, skipped };
+  const result = await importVocabularyEntries(entries);
+  return { imported: result.imported, skipped: skipped + result.skipped };
 }
 
 export async function deleteVocabulary(id: string) {
