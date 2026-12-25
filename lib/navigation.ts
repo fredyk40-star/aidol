@@ -10,6 +10,8 @@ export type NavItem = {
     | 'reading'
     | 'lessons'
     | 'listening'
+    | 'writing'
+    | 'speaking'
     | 'settings';
   description: string;
 };
@@ -61,6 +63,18 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Listening',
     icon: 'listening',
     description: 'Audio lessons and transcripts cached offline.',
+  },
+  {
+    href: '/writing',
+    label: 'Writing',
+    icon: 'writing',
+    description: 'Drafts, submissions and AI feedback. Works offline.',
+  },
+  {
+    href: '/speaking',
+    label: 'Speaking',
+    icon: 'speaking',
+    description: 'Recording practice and saved attempts. Works offline.',
   },
   {
     href: '/progress',

@@ -129,11 +129,32 @@ export interface LessonRecord extends SyncedRecord {
   title: string;
   summary: string | null;
   content: string;
+  objectives: string[];
+  examples: { title: string | null; text: string }[];
+  exercises: { prompt: string; answer: string | null }[];
   kind: string;
   level: string | null;
   estimatedMinutes: number | null;
   position: number;
   topicId: string | null;
+}
+
+export interface WritingSubmissionRecord extends SyncedRecord {
+  title: string;
+  prompt: string | null;
+  body: string;
+  kind: string;
+  wordCount: number;
+  status: string;
+}
+
+export interface WritingFeedbackRecord extends SyncedRecord {
+  submissionId: string;
+  provider: string | null;
+  model: string | null;
+  summary: string | null;
+  corrections: { original: string; suggestion: string; explanation: string }[];
+  score: number | null;
 }
 
 export interface LessonProgressRecord extends SyncedRecord {

@@ -271,6 +271,8 @@ export function DashboardOverview({ email }: { email: string | null }) {
             { href: '/reading', label: 'Reading' },
             { href: '/lessons', label: 'Lessons' },
             { href: '/listening', label: 'Listening' },
+            { href: '/writing', label: 'Writing' },
+            { href: '/speaking', label: 'Speaking' },
           ].map((item) => (
             <Link
               key={item.href}
@@ -305,9 +307,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
         <CardBody>
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {[
-              'Writing submissions and AI feedback',
               'AI tutor chat',
-              'Speaking practice',
               'Practice sets and timed exams',
               'Study planner and reminders',
             ].map((item) => (

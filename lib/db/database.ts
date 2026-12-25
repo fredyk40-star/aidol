@@ -16,6 +16,8 @@ import type {
   ReadingResultRecord,
   VocabularyExampleRecord,
   VocabularyRecord,
+  WritingFeedbackRecord,
+  WritingSubmissionRecord,
 } from '@/lib/db/types';
 
 /**
@@ -35,6 +37,8 @@ export class AidolDatabase extends Dexie {
   readingResults!: Table<ReadingResultRecord, string>;
   lessons!: Table<LessonRecord, string>;
   lessonProgress!: Table<LessonProgressRecord, string>;
+  writingSubmissions!: Table<WritingSubmissionRecord, string>;
+  writingFeedback!: Table<WritingFeedbackRecord, string>;
   audioLessons!: Table<AudioLessonRecord, string>;
   decks!: Table<DeckRecord, string>;
   cards!: Table<CardRecord, string>;
@@ -77,6 +81,28 @@ export class AidolDatabase extends Dexie {
       decks: 'id, updatedAt, createdAt, syncState, deletedAt',
       cards: 'id, deckId, dueAt, updatedAt, syncState, deletedAt, *tags',
       cardReviews: 'id, cardId, reviewedAt, updatedAt, syncState, deletedAt',
+      outbox: 'id, entityId, entity, status, nextAttemptAt, createdAt',
+      meta: 'key',
+    });
+
+    // Phase 3: structured lessons and writing submissions.
+    this.version(4).stores({
+      notes: 'id, updatedAt, createdAt, syncState, archivedAt, pinned, *tags',
+      progress: 'id, skill, updatedAt, createdAt, syncState, deletedAt',
+      practice: 'id, kind, performedAt, updatedAt, createdAt, syncState, deletedAt',
+      downloads: 'id, url, kind, status, cachedAt',
+      vocabulary: 'id, word, dueAt, reviewState, updatedAt, createdAt, syncState, deletedAt, *tags',
+      vocabularyExamples: 'id, vocabularyId, position, updatedAt, deletedAt, syncState',
+      readingPassages: 'id, level, updatedAt, createdAt, syncState, deletedAt',
+      readingResults: 'id, passageId, completedAt, updatedAt, syncState, deletedAt',
+      lessons: 'id, kind, level, position, updatedAt, syncState, deletedAt',
+      lessonProgress: 'id, lessonId, status, updatedAt, syncState, deletedAt',
+      audioLessons: 'id, level, downloadedAt, updatedAt, syncState, deletedAt',
+      decks: 'id, updatedAt, createdAt, syncState, deletedAt',
+      cards: 'id, deckId, dueAt, updatedAt, syncState, deletedAt, *tags',
+      cardReviews: 'id, cardId, reviewedAt, updatedAt, syncState, deletedAt',
+      writingSubmissions: 'id, status, kind, updatedAt, createdAt, syncState, deletedAt',
+      writingFeedback: 'id, submissionId, createdAt, syncState, deletedAt',
       outbox: 'id, entityId, entity, status, nextAttemptAt, createdAt',
       meta: 'key',
     });

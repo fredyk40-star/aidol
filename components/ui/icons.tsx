@@ -180,6 +180,29 @@ export function LessonsIcon(props: IconProps) {
   );
 }
 
+export function WritingIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4 6h16" />
+      <path d="M4 10h12" />
+      <path d="M4 14h16" />
+      <path d="M4 18h10" />
+    </Base>
+  );
+}
+
+export function SpeakingIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M12 3v12" />
+      <path d="M8 7a4 4 0 0 0 0 8" />
+      <path d="M16 7a4 4 0 0 0 0 8" />
+      <path d="M5 9a7 7 0 0 0 0 6" />
+      <path d="M19 9a7 7 0 0 0 0 6" />
+    </Base>
+  );
+}
+
 export function ListeningIcon(props: IconProps) {
   return (
     <Base {...props}>

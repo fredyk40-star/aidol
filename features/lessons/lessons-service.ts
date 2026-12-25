@@ -1,6 +1,7 @@
 'use client';
 
 import { getDatabase } from '@/lib/db/database';
+import { SAMPLE_LESSONS } from '@/features/lessons/sample-lessons';
 import {
   activeRows,
   clamp,
@@ -12,10 +13,23 @@ import {
 
 export const LESSON_KINDS = ['grammar', 'vocabulary', 'reading', 'writing', 'listening', 'speaking', 'exam'] as const;
 
+export interface LessonExample {
+  title: string | null;
+  text: string;
+}
+
+export interface LessonExercise {
+  prompt: string;
+  answer: string | null;
+}
+
 export interface CreateLessonInput {
   title: string;
   summary?: string;
   content: string;
+  objectives?: string[];
+  examples?: LessonExample[];
+  exercises?: LessonExercise[];
   kind?: string;
   level?: string | null;
   estimatedMinutes?: number | null;
@@ -27,6 +41,12 @@ export async function listLessons(options?: { kind?: string }) {
   const db = getDatabase();
   const rows = await activeRows(db.lessons);
   return rows
+    .map((row) => ({
+      ...row,
+      objectives: Array.isArray(row.objectives) ? row.objectives : [],
+      examples: Array.isArray(row.examples) ? row.examples : [],
+      exercises: Array.isArray(row.exercises) ? row.exercises : [],
+    }))
     .filter((row) => !options?.kind || row.kind === options.kind)
     .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title));
 }
@@ -40,6 +60,21 @@ export async function createLesson(input: CreateLessonInput) {
     title,
     summary: input.summary?.trim().slice(0, 2000) || null,
     content,
+    objectives: (input.objectives ?? []).map((item) => item.trim().slice(0, 500)).filter(Boolean).slice(0, 20),
+    examples: (input.examples ?? [])
+      .map((item) => ({
+        title: item.title?.trim().slice(0, 200) || null,
+        text: item.text.trim().slice(0, 5000),
+      }))
+      .filter((item) => item.text.length > 0)
+      .slice(0, 20),
+    exercises: (input.exercises ?? [])
+      .map((item) => ({
+        prompt: item.prompt.trim().slice(0, 2000),
+        answer: item.answer?.trim().slice(0, 5000) || null,
+      }))
+      .filter((item) => item.prompt.length > 0)
+      .slice(0, 50),
     kind: input.kind ?? 'grammar',
     level: input.level ?? null,
     estimatedMinutes:
@@ -49,6 +84,18 @@ export async function createLesson(input: CreateLessonInput) {
     position: clamp(input.position ?? 0, 0, 100_000),
     topicId: input.topicId ?? null,
   });
+}
+
+export async function seedSampleLessons() {
+  const existing = await listLessons();
+  const titles = new Set(existing.map((lesson) => lesson.title));
+  let created = 0;
+  for (const sample of SAMPLE_LESSONS) {
+    if (titles.has(sample.title)) continue;
+    await createLesson(sample);
+    created += 1;
+  }
+  return created;
 }
 
 export async function deleteLesson(id: string) {

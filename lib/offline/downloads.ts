@@ -12,6 +12,13 @@ export const OFFLINE_PAGES: OfflinePage[] = [
   { url: '/dashboard', label: 'Dashboard' },
   { url: '/notes', label: 'Notes' },
   { url: '/progress', label: 'Progress' },
+  { url: '/vocabulary', label: 'Vocabulary' },
+  { url: '/flashcards', label: 'Flashcards' },
+  { url: '/reading', label: 'Reading' },
+  { url: '/lessons', label: 'Lessons' },
+  { url: '/listening', label: 'Listening' },
+  { url: '/writing', label: 'Writing' },
+  { url: '/speaking', label: 'Speaking' },
   { url: '/settings', label: 'Settings' },
   { url: '/offline', label: 'Offline page' },
 ];

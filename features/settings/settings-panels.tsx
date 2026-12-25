@@ -52,6 +52,8 @@ type LoadState =
 
 export function AISettingsPanel() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
+  const [testResult, setTestResult] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
 
   const load = async () => {
     setState({ status: 'loading' });
@@ -150,6 +152,38 @@ export function AISettingsPanel() {
                   </dd>
                 </div>
               </dl>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={testing}
+                onClick={async () => {
+                  setTesting(true);
+                  setTestResult(null);
+                  try {
+                    const response = await fetch('/api/ai/test', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({}),
+                    });
+                    const body = await response.json();
+                    if (!response.ok) {
+                      setTestResult(body.error?.message ?? 'Connection test failed.');
+                    } else {
+                      setTestResult(`Connected to ${body.target?.provider ?? 'provider'} in ${body.latencyMs} ms.`);
+                    }
+                  } catch {
+                    setTestResult('Could not reach the connection test route.');
+                  } finally {
+                    setTesting(false);
+                  }
+                }}
+              >
+                {testing ? 'Testing…' : 'Test connection'}
+              </Button>
+              {testResult ? <span className="text-xs text-content-muted">{testResult}</span> : null}
             </div>
 
             <p className="text-xs text-content-faint">
