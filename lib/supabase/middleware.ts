@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import type { User } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSupabaseConfigured, publicEnv } from '@/lib/env';
 
@@ -18,15 +19,20 @@ interface SupabaseCookieToSet {
   options: SupabaseCookieOptions;
 }
 
+export interface SessionUpdateResult {
+  response: NextResponse;
+  user: User | null;
+}
+
 /**
- * Refreshes the Supabase session cookie on navigation.
+ * Refreshes the Supabase session cookie on navigation and returns the verified user.
  * When Supabase is not configured this is a pass-through: the app shows a
  * setup screen instead of redirecting in a loop.
  */
-export async function updateSession(request: NextRequest): Promise<NextResponse> {
-  const response = NextResponse.next({ request });
+export async function updateSession(request: NextRequest): Promise<SessionUpdateResult> {
+  let response = NextResponse.next({ request });
 
-  if (!isSupabaseConfigured()) return response;
+  if (!isSupabaseConfigured()) return { response, user: null };
 
   const supabase = createServerClient(
     publicEnv.supabaseUrl as string,
@@ -37,8 +43,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
           return request.cookies.getAll();
         },
         setAll(cookiesToSet: SupabaseCookieToSet[]) {
-          for (const { name, value, options } of cookiesToSet) {
+          for (const { name, value } of cookiesToSet) {
             request.cookies.set(name, value);
+          }
+          response = NextResponse.next({ request });
+          for (const { name, value, options } of cookiesToSet) {
             response.cookies.set(name, value, options);
           }
         },
@@ -47,7 +56,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   );
 
   // Must be awaited: it refreshes the token and writes the new cookie.
-  await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getUser();
 
-  return response;
+  return { response, user: error ? null : data.user };
 }

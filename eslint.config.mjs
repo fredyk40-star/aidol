@@ -12,6 +12,7 @@ const config = [
     ignores: [
       'node_modules/**',
       '.next/**',
+      'next-env.d.ts',
       'public/sw.js',
       'public/swe-worker-*.js',
       'coverage/**',

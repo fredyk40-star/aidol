@@ -6,18 +6,31 @@ import type { ReactNode } from 'react';
 import { NAV_ITEMS } from '@/lib/navigation';
 import { cn } from '@/lib/utils/cn';
 import { SyncProvider, useSyncStatus } from '@/components/providers/sync-provider';
+import { useOnlineStatus } from '@/lib/offline/use-online';
 import {
   CloudIcon,
   CloudOffIcon,
+  FlashcardsIcon,
   HomeIcon,
+  LessonsIcon,
+  ListeningIcon,
   NotesIcon,
+  ProgressIcon,
+  ReadingIcon,
   SettingsIcon,
   SparkIcon,
+  VocabularyIcon,
 } from '@/components/ui/icons';
 
 const ICONS = {
   home: HomeIcon,
   notes: NotesIcon,
+  progress: ProgressIcon,
+  vocabulary: VocabularyIcon,
+  flashcards: FlashcardsIcon,
+  reading: ReadingIcon,
+  lessons: LessonsIcon,
+  listening: ListeningIcon,
   settings: SettingsIcon,
 } as const;
 
@@ -64,7 +77,7 @@ function NavLinks({ variant }: { variant: 'sidebar' | 'bottom' }) {
 
   if (variant === 'bottom') {
     return (
-      <nav aria-label="Main" className="grid grid-cols-3 gap-1">
+      <nav aria-label="Main" className="flex gap-1 overflow-x-auto">
         {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon];
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -74,7 +87,7 @@ function NavLinks({ variant }: { variant: 'sidebar' | 'bottom' }) {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'touch-target flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-2xs font-medium transition-colors',
+                'touch-target flex min-w-[72px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-2xs font-medium transition-colors',
                 active ? 'text-violet-300' : 'text-content-muted hover:text-content',
               )}
             >
@@ -147,7 +160,7 @@ function Sidebar({ email, showSignOut }: { email: string | null; showSignOut: bo
         <StatusLine />
         {showSignOut ? <SignOutButton email={email} /> : null}
         <p className="text-2xs leading-relaxed text-content-faint">
-          Your notes are stored on this device first. Sync is optional.
+          Your study data is stored on this device first. Sync is optional.
         </p>
       </div>
     </aside>
@@ -177,6 +190,21 @@ function BottomNav() {
   );
 }
 
+function OfflineBanner() {
+  const online = useOnlineStatus();
+  if (online) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="sticky top-0 z-20 border-b border-warning/40 bg-warning/10 px-4 py-2 text-center text-xs font-medium text-warning lg:top-0"
+    >
+      You are offline. Changes are saved on this device and sync when the connection returns. Cloud AI and
+      cloud sync need a connection.
+    </div>
+  );
+}
+
 export interface AppShellProps {
   children: ReactNode;
   email: string | null;
@@ -190,6 +218,7 @@ export function AppShell({ children, email, supabaseConfigured, signedIn }: AppS
       <div className="min-h-dvh lg:pl-[264px]">
         <Sidebar email={email} showSignOut={signedIn} />
         <MobileHeader />
+        <OfflineBanner />
         <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 lg:px-8 lg:pb-14 lg:pt-10">
           {children}
         </main>

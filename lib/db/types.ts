@@ -1,4 +1,4 @@
-/** Local (IndexedDB) record shapes for Phase 1. */
+/** Local (IndexedDB) record shapes. */
 
 export type SyncState = 'local' | 'pending' | 'synced' | 'conflict';
 
@@ -22,7 +22,189 @@ export interface NoteRecord {
   syncState: SyncState;
 }
 
-export type OutboxEntity = 'note';
+export interface ProgressRecord {
+  id: string;
+  userId: string | null;
+  /** Skill area, e.g. grammar, vocabulary, reading, writing, speaking, listening. */
+  skill: string;
+  title: string;
+  completedUnits: number;
+  totalUnits: number;
+  percent: number;
+  lastStudiedAt: string | null;
+  deletedAt: string | null;
+  updatedAt: string;
+  createdAt: string;
+  serverUpdatedAt: string | null;
+  serverVersion: number | null;
+  syncState: SyncState;
+}
+
+export interface PracticeRecord {
+  id: string;
+  userId: string | null;
+  /** Practice kind, e.g. study, grammar, vocabulary, reading, writing, speaking, listening, exam, review. */
+  kind: string;
+  title: string;
+  durationMinutes: number | null;
+  score: number | null;
+  notes: string;
+  performedAt: string;
+  deletedAt: string | null;
+  updatedAt: string;
+  createdAt: string;
+  serverUpdatedAt: string | null;
+  serverVersion: number | null;
+  syncState: SyncState;
+}
+
+export interface SyncedRecord {
+  id: string;
+  userId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  serverUpdatedAt: string | null;
+  serverVersion: number | null;
+  syncState: SyncState;
+}
+
+export type ReviewState = 'new' | 'learning' | 'review' | 'known';
+
+export interface VocabularyRecord extends SyncedRecord {
+  word: string;
+  phonetic: string | null;
+  partOfSpeech: string | null;
+  definition: string | null;
+  translation: string | null;
+  level: string | null;
+  tags: string[];
+  source: string | null;
+  reviewState: ReviewState;
+  easeFactor: number;
+  intervalDays: number;
+  dueAt: string | null;
+}
+
+export interface VocabularyExampleRecord extends SyncedRecord {
+  vocabularyId: string;
+  sentence: string;
+  source: string | null;
+  position: number;
+}
+
+export interface ReadingQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface ReadingAnswer {
+  questionId: string;
+  selectedIndex: number | null;
+  correct: boolean;
+}
+
+export interface ReadingPassageRecord extends SyncedRecord {
+  title: string;
+  body: string;
+  level: string | null;
+  wordCount: number | null;
+  estimatedMinutes: number | null;
+  questions: ReadingQuestion[];
+}
+
+export interface ReadingResultRecord extends SyncedRecord {
+  passageId: string;
+  score: number;
+  correctCount: number;
+  totalCount: number;
+  answers: ReadingAnswer[];
+  completedAt: string;
+}
+
+export interface LessonRecord extends SyncedRecord {
+  title: string;
+  summary: string | null;
+  content: string;
+  kind: string;
+  level: string | null;
+  estimatedMinutes: number | null;
+  position: number;
+  topicId: string | null;
+}
+
+export interface LessonProgressRecord extends SyncedRecord {
+  lessonId: string;
+  status: 'not_started' | 'in_progress' | 'completed';
+  percentComplete: number;
+  lastPosition: number;
+  completedAt: string | null;
+}
+
+export interface AudioLessonRecord extends SyncedRecord {
+  title: string;
+  transcript: string | null;
+  level: string | null;
+  storagePath: string | null;
+  durationSeconds: number | null;
+  downloadedAt: string | null;
+  downloadedBytes: number | null;
+}
+
+export interface DeckRecord extends SyncedRecord {
+  title: string;
+  description: string | null;
+  source: string | null;
+}
+
+export interface CardRecord extends SyncedRecord {
+  deckId: string;
+  front: string;
+  back: string;
+  tags: string[];
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  dueAt: string;
+  suspended: boolean;
+}
+
+export interface CardReviewRecord extends SyncedRecord {
+  cardId: string;
+  rating: number;
+  reviewedAt: string;
+  durationMs: number | null;
+}
+
+export interface DownloadRecord {
+  /** Cache key, usually the route URL. */
+  id: string;
+  url: string;
+  label: string;
+  kind: 'page' | 'content';
+  sizeBytes: number | null;
+  cachedAt: string;
+  status: 'cached' | 'downloading' | 'failed';
+  error: string | null;
+}
+
+export type OutboxEntity =
+  | 'note'
+  | 'progress'
+  | 'practice'
+  | 'vocabulary'
+  | 'vocabularyExample'
+  | 'readingPassage'
+  | 'readingResult'
+  | 'lesson'
+  | 'lessonProgress'
+  | 'audioLesson'
+  | 'deck'
+  | 'card'
+  | 'cardReview';
 export type OutboxAction = 'create' | 'update' | 'delete';
 export type OutboxStatus = 'pending' | 'inflight' | 'failed' | 'dead';
 

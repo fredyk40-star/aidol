@@ -121,11 +121,71 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+export function ProgressIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4 19V9" />
+      <path d="M10 19V5" />
+      <path d="M16 19v-7" />
+      <path d="M22 19V3" />
+    </Base>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <Base {...props}>
       <path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6z" />
       <path d="M9 12l2 2 4-4" />
+    </Base>
+  );
+}
+
+export function VocabularyIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" />
+      <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+      <path d="M9 8h7M9 12h5" />
+    </Base>
+  );
+}
+
+export function FlashcardsIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <rect x="4" y="6" width="13" height="12" rx="2" />
+      <path d="M8 3h10a2 2 0 0 1 2 2v11" />
+      <path d="M8 12h5" />
+    </Base>
+  );
+}
+
+export function ReadingIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M12 6c-2.5-1.8-5.3-2-8-1.5V19c2.7-.5 5.5-.3 8 1.5 2.5-1.8 5.3-2 8-1.5V4.5c-2.7-.5-5.5-.3-8 1.5z" />
+      <path d="M12 6v14.5" />
+    </Base>
+  );
+}
+
+export function LessonsIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M3 8l9-4 9 4-9 4-9-4z" />
+      <path d="M7 10v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5" />
+      <path d="M21 8v6" />
+    </Base>
+  );
+}
+
+export function ListeningIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <rect x="3" y="13" width="4" height="7" rx="2" />
+      <rect x="17" y="13" width="4" height="7" rx="2" />
     </Base>
   );
 }

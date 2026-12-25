@@ -1,7 +1,16 @@
 export type NavItem = {
   href: string;
   label: string;
-  icon: 'home' | 'notes' | 'settings';
+  icon:
+    | 'home'
+    | 'notes'
+    | 'progress'
+    | 'vocabulary'
+    | 'flashcards'
+    | 'reading'
+    | 'lessons'
+    | 'listening'
+    | 'settings';
   description: string;
 };
 
@@ -22,6 +31,42 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Notes',
     icon: 'notes',
     description: 'Write and organise notes. Works offline.',
+  },
+  {
+    href: '/vocabulary',
+    label: 'Vocabulary',
+    icon: 'vocabulary',
+    description: 'Words, examples and SM-2 reviews. Works offline.',
+  },
+  {
+    href: '/flashcards',
+    label: 'Flashcards',
+    icon: 'flashcards',
+    description: 'Decks, review queue and saved reviews. Works offline.',
+  },
+  {
+    href: '/reading',
+    label: 'Reading',
+    icon: 'reading',
+    description: 'Passages, questions and scores. Works offline.',
+  },
+  {
+    href: '/lessons',
+    label: 'Lessons',
+    icon: 'lessons',
+    description: 'Grammar and study lessons with progress. Works offline.',
+  },
+  {
+    href: '/listening',
+    label: 'Listening',
+    icon: 'listening',
+    description: 'Audio lessons and transcripts cached offline.',
+  },
+  {
+    href: '/progress',
+    label: 'Progress',
+    icon: 'progress',
+    description: 'Track learning progress and practice sessions. Works offline.',
   },
   {
     href: '/settings',

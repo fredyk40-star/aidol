@@ -9,13 +9,34 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 type Mode = 'password' | 'magic-link';
 
-export function LoginForm({ nextPath }: { nextPath: string }) {
+const CALLBACK_ERROR_MESSAGES: Record<string, string> = {
+  link_failed:
+    'That sign-in link expired, was already used, or was opened in a different browser. Request a new email link below.',
+  missing_code:
+    'The sign-in link was missing its verification code. Request a new email link below.',
+  not_configured: 'Authentication is not configured on this deployment yet.',
+};
+
+function resolveInitialError(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return CALLBACK_ERROR_MESSAGES[code] ?? 'Sign-in could not be completed. Please try again.';
+}
+
+export function LoginForm({
+  nextPath,
+  initialError = null,
+}: {
+  nextPath: string;
+  initialError?: string | null;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<Mode>('password');
+  const [mode, setMode] = useState<Mode>(
+    initialError === 'link_failed' || initialError === 'missing_code' ? 'magic-link' : 'password',
+  );
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => resolveInitialError(initialError));
   const [notice, setNotice] = useState<string | null>(null);
 
   const handlePasswordSignIn = async (event: React.FormEvent<HTMLFormElement>) => {

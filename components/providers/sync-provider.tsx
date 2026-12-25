@@ -13,6 +13,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getDatabase } from '@/lib/db/database';
 import { syncNow } from '@/lib/sync/client';
+import { retryDeadOperations } from '@/lib/sync/outbox';
 
 export type SyncPhase = 'idle' | 'syncing' | 'error' | 'disabled';
 
@@ -24,7 +25,9 @@ export interface SyncContextValue {
   dead: number;
   lastSyncedAt: string | null;
   lastError: string | null;
+  backgroundSyncSupported: boolean;
   sync: () => Promise<void>;
+  retryDead: () => Promise<void>;
 }
 
 const SyncContext = createContext<SyncContextValue | null>(null);
@@ -42,6 +45,7 @@ export function SyncProvider({
   const [phase, setPhase] = useState<SyncPhase>(configured ? 'idle' : 'disabled');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
+  const [backgroundSyncSupported, setBackgroundSyncSupported] = useState(false);
   const running = useRef(false);
 
   const pending = useLiveQuery(async () => {
@@ -126,6 +130,17 @@ export function SyncProvider({
     }
   }, [configured]);
 
+  const retryDead = useCallback(async () => {
+    try {
+      const db = getDatabase();
+      await retryDeadOperations(db);
+      setLastError(null);
+      await sync();
+    } catch (error) {
+      setLastError(error instanceof Error ? error.message : 'Retry failed.');
+    }
+  }, [sync]);
+
   // Run at most once per interval, when there is work or the app is open.
   useEffect(() => {
     if (!configured || !online) return;
@@ -142,6 +157,49 @@ export function SyncProvider({
     void sync();
   }, [configured, online, sync]);
 
+  // Detect background sync support and listen for wake-up messages from the worker.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    const supported = 'SyncManager' in window;
+    setBackgroundSyncSupported(supported);
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'aidol:sync') void sync();
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, [sync]);
+
+  // Register a background sync tag when there is queued work (where supported).
+  useEffect(() => {
+    if (!backgroundSyncSupported || !configured || pending === 0) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        if (cancelled) return;
+        if (registration.sync) {
+          await registration.sync.register('aidol-sync');
+        }
+      } catch {
+        // Background sync is optional; foreground sync keeps working.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [backgroundSyncSupported, configured, pending]);
+
+  // Sync when the app becomes visible again.
+  useEffect(() => {
+    if (!configured || !online) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void sync();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [configured, online, sync]);
+
   const value = useMemo<SyncContextValue>(
     () => ({
       online,
@@ -152,8 +210,10 @@ export function SyncProvider({
       lastSyncedAt,
       lastError,
       sync,
+      backgroundSyncSupported,
+      retryDead,
     }),
-    [online, configured, phase, pending, dead, lastSyncedAt, lastError, sync],
+    [online, configured, phase, pending, dead, lastSyncedAt, lastError, sync, backgroundSyncSupported, retryDead],
   );
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

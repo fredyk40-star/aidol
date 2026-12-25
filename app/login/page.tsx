@@ -15,7 +15,7 @@ function safeNext(value: string | undefined): string {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = safeNext(params.next);
@@ -34,7 +34,7 @@ export default async function LoginPage({
       {configured ? (
         <Card>
           <CardBody className="py-5">
-            <LoginForm nextPath={nextPath} />
+            <LoginForm nextPath={nextPath} initialError={params.error ?? null} />
           </CardBody>
         </Card>
       ) : (

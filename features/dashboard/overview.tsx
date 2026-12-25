@@ -257,6 +257,27 @@ export function DashboardOverview({ email }: { email: string | null }) {
           >
             Open notes
           </Link>
+          <Link
+            href="/progress"
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+          >
+            Open progress
+          </Link>
+          {[
+            { href: '/vocabulary', label: 'Vocabulary' },
+            { href: '/flashcards', label: 'Flashcards' },
+            { href: '/reading', label: 'Reading' },
+            { href: '/lessons', label: 'Lessons' },
+            { href: '/listening', label: 'Listening' },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="inline-flex h-9 items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+            >
+              {item.label}
+            </Link>
+          ))}
           <Button
             size="sm"
             variant="secondary"
@@ -282,13 +303,11 @@ export function DashboardOverview({ email }: { email: string | null }) {
         <CardBody>
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {[
-              'Grammar practice',
-              'Vocabulary and examples',
-              'Reading passages',
-              'Writing submissions and feedback',
-              'Speaking and listening',
-              'Exams and flashcards',
-              'Study planner and progress',
+              'Writing submissions and AI feedback',
+              'AI tutor chat',
+              'Speaking practice',
+              'Practice sets and timed exams',
+              'Study planner and reminders',
             ].map((item) => (
               <li
                 key={item}

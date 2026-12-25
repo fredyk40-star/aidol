@@ -3,10 +3,20 @@ import { updateSession } from '@/lib/supabase/middleware';
 import { isSupabaseConfigured } from '@/lib/env';
 
 // /offline stays public: it must load when sign-in is impossible.
-const PROTECTED_PREFIXES = ['/dashboard', '/notes', '/settings'];
+const PROTECTED_PREFIXES = [
+  '/dashboard',
+  '/notes',
+  '/vocabulary',
+  '/flashcards',
+  '/reading',
+  '/lessons',
+  '/listening',
+  '/progress',
+  '/settings',
+];
 
 export async function middleware(request: NextRequest) {
-  const response = await updateSession(request);
+  const { response, user } = await updateSession(request);
 
   if (!isSupabaseConfigured()) return response;
 
@@ -15,21 +25,18 @@ export async function middleware(request: NextRequest) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 
-  if (!isProtected) return response;
-
-  // A cheap cookie presence check. The route handlers and server components
-  // still verify the user with Supabase on every request.
-  const hasSession = request.cookies
-    .getAll()
-    .some((cookie) => cookie.name.startsWith('sb-') && cookie.name.endsWith('-auth-token'));
-
-  if (hasSession) return response;
+  if (!isProtected || user) return response;
 
   const loginUrl = request.nextUrl.clone();
   loginUrl.pathname = '/login';
   loginUrl.search = '';
   loginUrl.searchParams.set('next', pathname);
-  return NextResponse.redirect(loginUrl);
+
+  const redirectResponse = NextResponse.redirect(loginUrl);
+  for (const cookie of response.cookies.getAll()) {
+    redirectResponse.cookies.set(cookie);
+  }
+  return redirectResponse;
 }
 
 export const config = {
