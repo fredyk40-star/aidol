@@ -18,6 +18,10 @@ import type {
   VocabularyRecord,
   WritingFeedbackRecord,
   WritingSubmissionRecord,
+  TutorConversationRecord,
+  TutorMessageRecord,
+  AssessmentSetRecord,
+  AssessmentAttemptRecord,
 } from '@/lib/db/types';
 
 /**
@@ -39,6 +43,10 @@ export class AidolDatabase extends Dexie {
   lessonProgress!: Table<LessonProgressRecord, string>;
   writingSubmissions!: Table<WritingSubmissionRecord, string>;
   writingFeedback!: Table<WritingFeedbackRecord, string>;
+  tutorConversations!: Table<TutorConversationRecord, string>;
+  tutorMessages!: Table<TutorMessageRecord, string>;
+  assessmentSets!: Table<AssessmentSetRecord, string>;
+  assessmentAttempts!: Table<AssessmentAttemptRecord, string>;
   audioLessons!: Table<AudioLessonRecord, string>;
   decks!: Table<DeckRecord, string>;
   cards!: Table<CardRecord, string>;
@@ -103,6 +111,32 @@ export class AidolDatabase extends Dexie {
       cardReviews: 'id, cardId, reviewedAt, updatedAt, syncState, deletedAt',
       writingSubmissions: 'id, status, kind, updatedAt, createdAt, syncState, deletedAt',
       writingFeedback: 'id, submissionId, createdAt, syncState, deletedAt',
+      outbox: 'id, entityId, entity, status, nextAttemptAt, createdAt',
+      meta: 'key',
+    });
+
+    // Phase 5 and 6: tutor conversations and assessments.
+    this.version(5).stores({
+      notes: 'id, updatedAt, createdAt, syncState, archivedAt, pinned, *tags',
+      progress: 'id, skill, updatedAt, createdAt, syncState, deletedAt',
+      practice: 'id, kind, performedAt, updatedAt, createdAt, syncState, deletedAt',
+      downloads: 'id, url, kind, status, cachedAt',
+      vocabulary: 'id, word, dueAt, reviewState, updatedAt, createdAt, syncState, deletedAt, *tags',
+      vocabularyExamples: 'id, vocabularyId, position, updatedAt, deletedAt, syncState',
+      readingPassages: 'id, level, updatedAt, createdAt, syncState, deletedAt',
+      readingResults: 'id, passageId, completedAt, updatedAt, syncState, deletedAt',
+      lessons: 'id, kind, level, position, updatedAt, syncState, deletedAt',
+      lessonProgress: 'id, lessonId, status, updatedAt, syncState, deletedAt',
+      audioLessons: 'id, level, downloadedAt, updatedAt, syncState, deletedAt',
+      decks: 'id, updatedAt, createdAt, syncState, deletedAt',
+      cards: 'id, deckId, dueAt, updatedAt, syncState, deletedAt, *tags',
+      cardReviews: 'id, cardId, reviewedAt, updatedAt, syncState, deletedAt',
+      writingSubmissions: 'id, status, kind, updatedAt, createdAt, syncState, deletedAt',
+      writingFeedback: 'id, submissionId, createdAt, syncState, deletedAt',
+      tutorConversations: 'id, updatedAt, createdAt, deletedAt',
+      tutorMessages: 'id, conversationId, createdAt',
+      assessmentSets: 'id, level, updatedAt, createdAt, deletedAt',
+      assessmentAttempts: 'id, setId, status, startedAt, submittedAt',
       outbox: 'id, entityId, entity, status, nextAttemptAt, createdAt',
       meta: 'key',
     });

@@ -203,6 +203,27 @@ export function SpeakingIcon(props: IconProps) {
   );
 }
 
+export function TutorIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M12 3a4 4 0 0 0-4 4v2" />
+      <path d="M8 9a4 4 0 0 0 0 8h8a4 4 0 0 0 0-8" />
+      <path d="M12 17v4" />
+    </Base>
+  );
+}
+
+export function AssessmentsIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h10" />
+      <path d="M18 16l2 2 4-4" />
+    </Base>
+  );
+}
+
 export function ListeningIcon(props: IconProps) {
   return (
     <Base {...props}>

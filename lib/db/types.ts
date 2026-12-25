@@ -157,6 +157,62 @@ export interface WritingFeedbackRecord extends SyncedRecord {
   score: number | null;
 }
 
+export interface TutorConversationRecord {
+  id: string;
+  title: string;
+  mode: string;
+  documentTitle: string | null;
+  documentText: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface TutorMessageRecord {
+  id: string;
+  conversationId: string;
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+  provider: string | null;
+  model: string | null;
+  createdAt: string;
+}
+
+export interface AssessmentQuestion {
+  id: string;
+  type: 'mcq' | 'true_false' | 'short_answer' | 'writing';
+  prompt: string;
+  options: string[];
+  correctAnswer: string | null;
+  points: number;
+  explanation: string | null;
+}
+
+export interface AssessmentSetRecord {
+  id: string;
+  title: string;
+  description: string | null;
+  level: string | null;
+  timeLimitMinutes: number | null;
+  questions: AssessmentQuestion[];
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface AssessmentAttemptRecord {
+  id: string;
+  setId: string;
+  status: 'in_progress' | 'submitted';
+  answers: Record<string, string>;
+  score: number | null;
+  correctCount: number;
+  totalCount: number;
+  startedAt: string;
+  submittedAt: string | null;
+  timeSpentSeconds: number;
+}
+
 export interface LessonProgressRecord extends SyncedRecord {
   lessonId: string;
   status: 'not_started' | 'in_progress' | 'completed';

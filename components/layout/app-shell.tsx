@@ -20,6 +20,8 @@ import {
   SettingsIcon,
   SparkIcon,
   SpeakingIcon,
+  TutorIcon,
+  AssessmentsIcon,
   VocabularyIcon,
   WritingIcon,
 } from '@/components/ui/icons';
@@ -35,6 +37,8 @@ const ICONS = {
   listening: ListeningIcon,
   writing: WritingIcon,
   speaking: SpeakingIcon,
+  tutor: TutorIcon,
+  assessments: AssessmentsIcon,
   settings: SettingsIcon,
 } as const;
 
