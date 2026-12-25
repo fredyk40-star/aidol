@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -34,7 +35,6 @@ import {
   ProgressIcon,
   ReadingIcon,
   SettingsIcon,
-  SparkIcon,
   SpeakingIcon,
   ToolsIcon,
   TutorIcon,
@@ -103,8 +103,8 @@ function getDueCountForHref(dueCounts: DueCounts, href: string): number {
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-white shadow-glow">
-        <SparkIcon width={18} height={18} />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-sunken shadow-glow">
+        <Image src="/logo.png" alt="ENGLISH AIdol" width={36} height={36} className="h-full w-full object-cover" />
       </span>
       {!compact ? (
         <span className="flex flex-col leading-tight">
