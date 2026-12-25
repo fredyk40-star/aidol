@@ -176,7 +176,7 @@ export function LessonsWorkspace() {
                   onClick={() => setPathLevel(value)}
                   className={`rounded-xl border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
                     pathLevel === value
-                      ? 'border-violet-500/40 bg-violet-600 text-white'
+                      ? 'border-emerald-500/40 bg-emerald-600 text-white'
                       : 'border-line text-content-muted hover:text-content'
                   }`}
                 >
@@ -194,7 +194,7 @@ export function LessonsWorkspace() {
                 onClick={() => setKindFilter(value)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
                   kindFilter === value
-                    ? 'border-violet-500/40 bg-violet-600 text-white'
+                    ? 'border-emerald-500/40 bg-emerald-600 text-white'
                     : 'border-line text-content-muted hover:text-content'
                 }`}
               >
@@ -329,7 +329,7 @@ export function LessonsWorkspace() {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-surface-strong">
                 <div
-                  className="h-full rounded-full bg-violet-500 transition-all"
+                  className="h-full rounded-full bg-emerald-500 transition-all"
                   style={{ width: `${activeProgress?.percentComplete ?? 0}%` }}
                 />
               </div>

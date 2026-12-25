@@ -11,7 +11,7 @@ export function Spinner({ className, label }: { className?: string; label?: stri
     >
       <span
         aria-hidden="true"
-        className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-violet-400"
+        className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-emerald-400"
       />
       {label ? <span className="text-sm">{label}</span> : <span className="sr-only">Loading</span>}
     </span>
@@ -49,7 +49,7 @@ export function EmptyState({
         className,
       )}
     >
-      {icon ? <div className="text-violet-300">{icon}</div> : null}
+      {icon ? <div className="text-blue-300">{icon}</div> : null}
       <div className="space-y-1">
         <p className="text-sm font-semibold text-content">{title}</p>
         <p className="mx-auto max-w-sm text-sm text-content-muted">{description}</p>

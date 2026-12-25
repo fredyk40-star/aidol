@@ -113,7 +113,7 @@ export function NoteEditor({
             <PinIcon
               width={16}
               height={16}
-              className={note.pinned ? 'text-violet-300' : undefined}
+              className={note.pinned ? 'text-blue-300' : undefined}
             />
             {note.pinned ? 'Pinned' : 'Pin'}
           </Button>

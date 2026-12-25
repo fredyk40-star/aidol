@@ -24,7 +24,7 @@ export default async function LoginPage({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-5 py-12">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">ENGLISH AIdol</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-300">ENGLISH AIdol</p>
         <h1 className="mt-2 text-2xl font-semibold text-content">Sign in</h1>
         <p className="mt-1.5 text-sm text-content-muted">
           Your account keeps notes and progress in sync across your devices.
@@ -50,7 +50,7 @@ export default async function LoginPage({
             </p>
             <Link
               href="/dashboard"
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-violet-500/40 bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-500"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-500"
             >
               Continue without an account
             </Link>

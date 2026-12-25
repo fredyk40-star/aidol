@@ -92,7 +92,7 @@ export function NotesWorkspace({ userId }: { userId: string | null }) {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search notes"
               aria-label="Search notes"
-              className="h-11 w-full rounded-xl border border-line bg-base-sunken pl-9 pr-3 text-sm text-content placeholder:text-content-faint focus:border-violet-500/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+              className="h-11 w-full rounded-xl border border-line bg-base-sunken pl-9 pr-3 text-sm text-content placeholder:text-content-faint focus:border-emerald-500/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
             />
           </div>
           <Button onClick={() => void handleCreate()} disabled={creating} aria-label="New note">
@@ -108,7 +108,7 @@ export function NotesWorkspace({ userId }: { userId: string | null }) {
             className={cn(
               'rounded-full border px-3 py-1 font-medium transition-colors',
               !showArchived
-                ? 'border-violet-500/40 bg-violet-500/15 text-violet-200'
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-blue-200'
                 : 'border-line text-content-muted hover:text-content',
             )}
           >
@@ -121,7 +121,7 @@ export function NotesWorkspace({ userId }: { userId: string | null }) {
             className={cn(
               'rounded-full border px-3 py-1 font-medium transition-colors',
               showArchived
-                ? 'border-violet-500/40 bg-violet-500/15 text-violet-200'
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-blue-200'
                 : 'border-line text-content-muted hover:text-content',
             )}
           >
@@ -160,13 +160,13 @@ export function NotesWorkspace({ userId }: { userId: string | null }) {
                   className={cn(
                     'w-full rounded-xl border px-3.5 py-3 text-left transition-colors',
                     note.id === selectedId
-                      ? 'border-violet-500/40 bg-violet-500/10'
+                      ? 'border-emerald-500/40 bg-emerald-500/10'
                       : 'border-line bg-surface/60 hover:border-line-strong hover:bg-surface-hover',
                   )}
                 >
                   <div className="flex items-center gap-2">
                     {note.pinned ? (
-                      <span aria-label="Pinned" className="text-violet-300">
+                      <span aria-label="Pinned" className="text-blue-300">
                         ★
                       </span>
                     ) : null}

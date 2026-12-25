@@ -110,7 +110,7 @@ export function FlashcardsWorkspace() {
         />
         <CardBody>
           {activeCard ? (
-            <div className="space-y-4 rounded-xl border border-violet-500/30 bg-base-sunken p-5">
+            <div className="space-y-4 rounded-xl border border-emerald-500/30 bg-base-sunken p-5">
               <div className="flex items-center justify-between text-xs text-content-faint">
                 <span>Card {reviewIndex + 1} of {dueCards.length}</span>
                 <span>Ease {activeCard.easeFactor.toFixed(2)} · interval {activeCard.intervalDays}d</span>
@@ -170,7 +170,7 @@ export function FlashcardsWorkspace() {
               onClick={() => setSelectedDeck(null)}
               className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors ${
                 selectedDeck === null
-                  ? 'border-violet-500/40 bg-violet-600 text-white'
+                  ? 'border-emerald-500/40 bg-emerald-600 text-white'
                   : 'border-line text-content-muted hover:text-content'
               }`}
             >
@@ -183,7 +183,7 @@ export function FlashcardsWorkspace() {
                   onClick={() => setSelectedDeck(deck.id)}
                   className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors ${
                     selectedDeck === deck.id
-                      ? 'border-violet-500/40 bg-violet-600 text-white'
+                      ? 'border-emerald-500/40 bg-emerald-600 text-white'
                       : 'border-line text-content-muted hover:text-content'
                   }`}
                 >
@@ -243,7 +243,7 @@ export function FlashcardsWorkspace() {
                       <p className="text-sm font-medium text-content">{card.front}</p>
                       <p className="text-sm text-content-muted">{card.back}</p>
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        {deck ? <Badge tone="violet">{deck.title}</Badge> : null}
+                        {deck ? <Badge tone="emerald">{deck.title}</Badge> : null}
                         <Badge>Interval {card.intervalDays}d</Badge>
                         {card.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}
                       </div>

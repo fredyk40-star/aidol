@@ -151,7 +151,7 @@ export function VocabularyWorkspace() {
         />
         <CardBody>
           {activeReview ? (
-            <div className="space-y-4 rounded-xl border border-violet-500/30 bg-base-sunken p-4">
+            <div className="space-y-4 rounded-xl border border-emerald-500/30 bg-base-sunken p-4">
               <div>
                 <p className="text-2xl font-semibold text-content">{activeReview.word}</p>
                 {activeReview.phonetic ? (
@@ -170,7 +170,7 @@ export function VocabularyWorkspace() {
                   {examples
                     .filter((item) => item.vocabularyId === activeReview.id)
                     .map((item) => (
-                      <p key={item.id} className="border-l-2 border-violet-500/40 pl-3 italic text-content-muted">
+                      <p key={item.id} className="border-l-2 border-emerald-500/40 pl-3 italic text-content-muted">
                         {item.sentence}
                       </p>
                     ))}
@@ -268,7 +268,7 @@ export function VocabularyWorkspace() {
                 type="checkbox"
                 checked={dueOnly}
                 onChange={(e) => setDueOnly(e.target.checked)}
-                className="h-4 w-4 accent-violet-500"
+                className="h-4 w-4 accent-emerald-500"
               />
               Due only
             </label>
@@ -303,7 +303,7 @@ export function VocabularyWorkspace() {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone={isDue(item.dueAt) ? 'violet' : 'neutral'}>{item.reviewState}</Badge>
+                        <Badge tone={isDue(item.dueAt) ? 'emerald' : 'neutral'}>{item.reviewState}</Badge>
                         <span className="text-xs text-content-faint">{dueLabel(item.dueAt)}</span>
                         <Button
                           size="sm"
@@ -316,7 +316,7 @@ export function VocabularyWorkspace() {
                       </div>
                     </div>
                     {item.translation ? (
-                      <p className="mt-1 text-sm text-violet-200">{item.translation}</p>
+                      <p className="mt-1 text-sm text-blue-200">{item.translation}</p>
                     ) : null}
                     {itemExamples.length > 0 ? (
                       <ul className="mt-2 space-y-1">

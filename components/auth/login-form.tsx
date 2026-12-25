@@ -101,7 +101,7 @@ export function LoginForm({
           onClick={() => setMode('password')}
           className={
             mode === 'password'
-              ? 'flex-1 rounded-lg bg-violet-500/15 px-3 py-2 text-sm font-medium text-violet-200'
+              ? 'flex-1 rounded-lg bg-emerald-500/15 px-3 py-2 text-sm font-medium text-blue-200'
               : 'flex-1 rounded-lg px-3 py-2 text-sm font-medium text-content-muted hover:text-content'
           }
         >
@@ -114,7 +114,7 @@ export function LoginForm({
           onClick={() => setMode('magic-link')}
           className={
             mode === 'magic-link'
-              ? 'flex-1 rounded-lg bg-violet-500/15 px-3 py-2 text-sm font-medium text-violet-200'
+              ? 'flex-1 rounded-lg bg-emerald-500/15 px-3 py-2 text-sm font-medium text-blue-200'
               : 'flex-1 rounded-lg px-3 py-2 text-sm font-medium text-content-muted hover:text-content'
           }
         >

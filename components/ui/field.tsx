@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils/cn';
 
 const controlClasses =
   'w-full rounded-xl border border-line bg-base-sunken px-3.5 text-content placeholder:text-content-faint ' +
-  'transition-colors hover:border-line-strong focus:border-violet-500/70 focus:outline-none ' +
-  'focus-visible:ring-2 focus-visible:ring-violet-500/40 disabled:opacity-60';
+  'transition-colors hover:border-line-strong focus:border-emerald-500/70 focus:outline-none ' +
+  'focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:opacity-60';
 
 function FieldShell({
   id,

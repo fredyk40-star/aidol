@@ -211,7 +211,7 @@ export function ReadingWorkspace() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      {passage.level ? <Badge tone="violet">{passage.level}</Badge> : null}
+                      {passage.level ? <Badge tone="emerald">{passage.level}</Badge> : null}
                       <Button size="sm" variant="secondary" onClick={() => {
                         setActivePassageId(passage.id);
                         setSelections({});
@@ -260,7 +260,7 @@ export function ReadingWorkspace() {
                           name={question.id}
                           checked={selections[question.id] === optionIndex}
                           onChange={() => setSelections((current) => ({ ...current, [question.id]: optionIndex }))}
-                          className="accent-violet-500"
+                          className="accent-emerald-500"
                         />
                         {option}
                       </label>
@@ -277,7 +277,7 @@ export function ReadingWorkspace() {
                   Check answers
                 </Button>
                 {activeResult ? (
-                  <p className="text-sm font-medium text-violet-200" role="status">
+                  <p className="text-sm font-medium text-blue-200" role="status">
                     Score: {activeResult.score}% ({activeResult.correctCount} of {activeResult.totalCount} correct)
                   </p>
                 ) : null}

@@ -43,7 +43,7 @@ export default async function SettingsPage() {
               <form action="/auth/signout" method="post">
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-xs font-medium text-content-muted hover:border-line-strong hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70"
+                  className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-xs font-medium text-content-muted hover:border-line-strong hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
                 >
                   Sign out
                 </button>
@@ -51,7 +51,7 @@ export default async function SettingsPage() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex h-9 items-center rounded-lg border border-violet-500/40 bg-violet-600 px-3 text-xs font-medium text-white hover:bg-violet-500"
+                className="inline-flex h-9 items-center rounded-lg border border-emerald-500/40 bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-500"
               >
                 Go to sign in
               </Link>

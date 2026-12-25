@@ -304,7 +304,7 @@ export function AssessmentWorkspace() {
                           name={question.id}
                           checked={activeAttempt.answers[question.id] === option}
                           onChange={() => void handleAnswer(question.id, option)}
-                          className="accent-violet-500"
+                          className="accent-emerald-500"
                         />
                         {option}
                       </label>
@@ -319,7 +319,7 @@ export function AssessmentWorkspace() {
                           name={question.id}
                           checked={activeAttempt.answers[question.id] === option}
                           onChange={() => void handleAnswer(question.id, option)}
-                          className="accent-violet-500"
+                          className="accent-emerald-500"
                         />
                         {option}
                       </label>

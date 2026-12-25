@@ -170,7 +170,7 @@ export function TutorWorkspace() {
                   <li key={conversation.id} className="flex items-center justify-between gap-2 rounded-xl border border-line p-2">
                     <button
                       type="button"
-                      className={`truncate text-left text-sm ${activeId === conversation.id ? 'text-violet-300' : 'text-content'}`}
+                      className={`truncate text-left text-sm ${activeId === conversation.id ? 'text-blue-300' : 'text-content'}`}
                       onClick={() => setActiveId(conversation.id)}
                     >
                       {conversation.title}
@@ -203,7 +203,7 @@ export function TutorWorkspace() {
                   <div
                     key={message.id}
                     className={`rounded-xl border p-3 text-sm ${
-                      message.role === 'assistant' ? 'border-violet-500/30 bg-violet-500/5' : 'border-line'
+                      message.role === 'assistant' ? 'border-yellow-500/30 bg-yellow-500/5' : 'border-line'
                     }`}
                   >
                     <div className="mb-1 flex items-center gap-2">

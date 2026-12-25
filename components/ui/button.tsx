@@ -8,7 +8,7 @@ type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-violet-600 text-white hover:bg-violet-500 active:bg-violet-700 border border-violet-500/40 shadow-glow',
+    'bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700 border border-emerald-500/40 shadow-glow',
   secondary:
     'bg-surface-strong text-content hover:bg-line-strong border border-line-strong',
   ghost: 'bg-transparent text-content-muted hover:text-content hover:bg-surface-hover border border-transparent',
@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cn(
         'inline-flex select-none items-center justify-center rounded-xl font-medium transition-colors',
         'disabled:pointer-events-none disabled:opacity-50',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base',
         variants[variant],
         sizes[size],
         fullWidth && 'w-full',

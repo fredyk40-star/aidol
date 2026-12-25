@@ -296,7 +296,7 @@ export function LibraryWorkspace() {
               <ul className="space-y-2">
                 {bookmarks.map((bookmark) => (
                   <li key={bookmark.id} className="flex items-center justify-between gap-2 rounded-xl border border-line p-2">
-                    <a href={bookmark.href} className="truncate text-sm text-violet-300">
+                    <a href={bookmark.href} className="truncate text-sm text-blue-300">
                       {bookmark.title}
                     </a>
                     <Button size="sm" variant="ghost" onClick={() => void deleteBookmark(bookmark.id)}>

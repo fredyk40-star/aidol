@@ -69,7 +69,7 @@ const config: Config = {
       },
       boxShadow: {
         panel: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 18px 40px -24px rgba(0,0,0,0.9)',
-        glow: '0 0 0 1px rgba(139,92,246,0.35), 0 12px 32px -12px rgba(139,92,246,0.45)',
+        glow: '0 0 0 1px rgba(16,185,129,0.35), 0 12px 32px -12px rgba(16,185,129,0.45)',
       },
       spacing: {
         'safe-b': 'env(safe-area-inset-bottom)',

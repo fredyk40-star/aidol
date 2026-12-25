@@ -9,7 +9,7 @@ export default function OfflinePage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 px-6 py-16">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">Offline</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-300">Offline</p>
         <h1 className="mt-2 text-2xl font-semibold text-content">This page is not cached yet</h1>
       </div>
       <p className="text-sm leading-relaxed text-content-muted">
@@ -29,7 +29,7 @@ export default function OfflinePage() {
       </div>
       <Link
         href="/dashboard"
-        className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-500"
+        className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-500"
       >
         Go to dashboard
       </Link>

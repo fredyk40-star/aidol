@@ -110,7 +110,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">Overview</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-300">Overview</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-content">
           {greeting}
           {email ? `, ${email.split('@')[0]}` : ''}
@@ -179,7 +179,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-content-muted">Cloud sync</span>
-              <Badge tone={sync.configured ? 'violet' : 'neutral'}>
+              <Badge tone={sync.configured ? 'emerald' : 'neutral'}>
                 {sync.configured ? 'Configured' : 'Not configured'}
               </Badge>
             </div>
@@ -208,7 +208,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
             action={
               <Link
                 href="/settings"
-                className="text-xs font-medium text-violet-300 hover:text-violet-200"
+                className="text-xs font-medium text-blue-300 hover:text-blue-200"
               >
                 Manage
               </Link>
@@ -255,13 +255,13 @@ export function DashboardOverview({ email }: { email: string | null }) {
         <CardBody className="flex flex-wrap gap-2">
           <Link
             href="/notes"
-            className="inline-flex h-9 items-center justify-center rounded-xl border border-violet-500/40 bg-violet-600 px-3 text-sm font-medium text-white transition-colors hover:bg-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-600 px-3 text-sm font-medium text-white transition-colors hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
           >
             Open notes
           </Link>
           <Link
             href="/progress"
-            className="inline-flex h-9 items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
           >
             Open progress
           </Link>
@@ -277,7 +277,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex h-9 items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+              className="inline-flex h-9 items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
             >
               {item.label}
             </Link>
@@ -292,7 +292,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
           </Button>
           <Link
             href="/settings"
-            className="inline-flex h-9 items-center justify-center rounded-xl px-3 text-sm font-medium text-content-muted transition-colors hover:bg-surface-hover hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70"
+            className="inline-flex h-9 items-center justify-center rounded-xl px-3 text-sm font-medium text-content-muted transition-colors hover:bg-surface-hover hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
           >
             Settings
           </Link>

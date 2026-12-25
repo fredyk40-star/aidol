@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
-type Tone = 'neutral' | 'violet' | 'success' | 'warning' | 'danger';
+type Tone = 'neutral' | 'emerald' | 'success' | 'warning' | 'danger';
 
 const tones: Record<Tone, string> = {
   neutral: 'bg-surface-strong text-content-muted border-line',
-  violet: 'bg-violet-500/15 text-violet-200 border-violet-500/30',
+  emerald: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/30',
   success: 'bg-success/10 text-success border-success/30',
   warning: 'bg-warning/10 text-warning border-warning/30',
   danger: 'bg-danger/10 text-danger border-danger/30',

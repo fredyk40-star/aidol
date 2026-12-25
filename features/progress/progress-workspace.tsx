@@ -189,7 +189,7 @@ export function ProgressWorkspace({ userId }: { userId: string | null }) {
                     </div>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-base-sunken">
                       <div
-                        className="h-full rounded-full bg-violet-500 transition-all"
+                        className="h-full rounded-full bg-emerald-500 transition-all"
                         style={{ width: `${item.percent}%` }}
                       />
                     </div>

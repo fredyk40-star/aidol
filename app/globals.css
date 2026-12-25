@@ -23,11 +23,11 @@
 
   /* Visible keyboard focus everywhere. */
   :focus-visible {
-    @apply outline-none ring-2 ring-violet-500/70 ring-offset-2 ring-offset-base;
+    @apply outline-none ring-2 ring-emerald-500/70 ring-offset-2 ring-offset-base;
   }
 
   ::selection {
-    @apply bg-violet-500/30 text-white;
+    @apply bg-emerald-500/30 text-white;
   }
 
   input,
@@ -62,7 +62,7 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-base;
   }
 
   .touch-target {
