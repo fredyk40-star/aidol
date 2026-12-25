@@ -14,6 +14,8 @@ export type NavItem = {
     | 'speaking'
     | 'tutor'
     | 'assessments'
+    | 'library'
+    | 'tools'
     | 'settings';
   description: string;
 };
@@ -89,6 +91,18 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Assessments',
     icon: 'assessments',
     description: 'Quizzes, timed tests and performance reports.',
+  },
+  {
+    href: '/library',
+    label: 'Library',
+    icon: 'library',
+    description: 'Documents, bookmarks, planner, goals and analytics.',
+  },
+  {
+    href: '/tools',
+    label: 'Tools',
+    icon: 'tools',
+    description: 'Voice, speech, OCR and mind maps where supported.',
   },
   {
     href: '/progress',

@@ -213,6 +213,63 @@ export interface AssessmentAttemptRecord {
   timeSpentSeconds: number;
 }
 
+export interface DocumentRecord {
+  id: string;
+  title: string;
+  kind: string;
+  mimeType: string;
+  size: number;
+  tags: string[];
+  text: string | null;
+  blob: Blob | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface BookmarkRecord {
+  id: string;
+  title: string;
+  href: string;
+  note: string | null;
+  createdAt: string;
+  deletedAt: string | null;
+}
+
+export interface StudyPlanRecord {
+  id: string;
+  title: string;
+  description: string | null;
+  scheduledFor: string;
+  durationMinutes: number | null;
+  completed: boolean;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface LearningGoalRecord {
+  id: string;
+  title: string;
+  target: string | null;
+  progress: number;
+  dueDate: string | null;
+  completed: boolean;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface ReminderRecord {
+  id: string;
+  title: string;
+  message: string | null;
+  dueAt: string;
+  done: boolean;
+  createdAt: string;
+  deletedAt: string | null;
+}
+
 export interface LessonProgressRecord extends SyncedRecord {
   lessonId: string;
   status: 'not_started' | 'in_progress' | 'completed';

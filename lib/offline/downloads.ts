@@ -21,6 +21,8 @@ export const OFFLINE_PAGES: OfflinePage[] = [
   { url: '/speaking', label: 'Speaking' },
   { url: '/tutor', label: 'Tutor' },
   { url: '/assessments', label: 'Assessments' },
+  { url: '/library', label: 'Library' },
+  { url: '/tools', label: 'Tools' },
   { url: '/settings', label: 'Settings' },
   { url: '/offline', label: 'Offline page' },
 ];

@@ -15,6 +15,8 @@ const PROTECTED_PREFIXES = [
   '/speaking',
   '/tutor',
   '/assessments',
+  '/library',
+  '/tools',
   '/progress',
   '/settings',
 ];
