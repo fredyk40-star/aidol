@@ -9,6 +9,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { useSyncStatus } from '@/components/providers/sync-provider';
 import { Skeleton } from '@/components/ui/states';
 import { getDatabase } from '@/lib/db/database';
+import { seedStarterContent } from '@/features/onboarding/starter-content';
 
 interface ProviderSummary {
   provider: string;
@@ -99,6 +100,7 @@ export function DashboardOverview({ email }: { email: string | null }) {
   }, []);
 
   const [greeting, setGreeting] = useState('Welcome back');
+  const [starterStatus, setStarterStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -290,6 +292,17 @@ export function DashboardOverview({ email }: { email: string | null }) {
           >
             Sync now
           </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={async () => {
+              const count = await seedStarterContent();
+              setStarterStatus(count > 0 ? `Loaded ${count} starter item(s).` : 'Starter content is already loaded.');
+            }}
+          >
+            Load starter content
+          </Button>
+          {starterStatus ? <p className="w-full text-xs text-content-muted">{starterStatus}</p> : null}
           <Link
             href="/settings"
             className="inline-flex h-9 items-center justify-center rounded-xl px-3 text-sm font-medium text-content-muted transition-colors hover:bg-surface-hover hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"

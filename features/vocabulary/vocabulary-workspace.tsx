@@ -13,6 +13,7 @@ import {
   addVocabularyExample,
   createVocabulary,
   deleteVocabulary,
+  importVocabularyPack,
   listAllExamples,
   listVocabulary,
   reviewVocabulary,
@@ -54,6 +55,8 @@ export function VocabularyWorkspace() {
   const [level, setLevel] = useState('');
   const [tags, setTags] = useState('');
   const [exampleLines, setExampleLines] = useState('');
+  const [packText, setPackText] = useState('');
+  const [packResult, setPackResult] = useState<string | null>(null);
 
   if (words === undefined || examples === undefined) {
     return <Skeleton className="h-48 w-full" />;
@@ -350,6 +353,42 @@ export function VocabularyWorkspace() {
               })}
             </ul>
           )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Vocabulary pack import" description="Paste a topic-based vocabulary list. Lines use 'term: definition'." />
+        <CardBody className="space-y-3">
+          <Textarea
+            label="Pack text"
+            value={packText}
+            onChange={(e) => setPackText(e.target.value)}
+            className="min-h-40"
+            placeholder="Holiday\nAll-in package: a holiday where..."
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              disabled={busy || !packText.trim()}
+              onClick={async () => {
+                setBusy(true);
+                setError(null);
+                setPackResult(null);
+                try {
+                  const result = await importVocabularyPack(packText);
+                  setPackResult(`Imported ${result.imported} word(s). Skipped ${result.skipped}.`);
+                  setPackText('');
+                } catch (cause) {
+                  setError(cause instanceof Error ? cause.message : 'Import failed.');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Import pack
+            </Button>
+            {packResult ? <p className="text-sm text-content-muted">{packResult}</p> : null}
+          </div>
         </CardBody>
       </Card>
     </div>

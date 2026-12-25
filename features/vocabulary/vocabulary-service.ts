@@ -127,6 +127,56 @@ export async function addVocabularyExample(vocabularyId: string, sentence: strin
   });
 }
 
+export async function importVocabularyPack(text: string) {
+  const db = getDatabase();
+  const lines = text.split(/\r?\n/);
+  let topic = 'General';
+  let imported = 0;
+  let skipped = 0;
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const headingMatch = line.match(/^\d+\.?\s*([A-Za-z][A-Za-z &/,'-]{2,})$/);
+    if (headingMatch && !line.includes(':')) {
+      topic = (headingMatch[1] ?? topic).trim();
+      continue;
+    }
+
+    const colonIndex = line.indexOf(':');
+    if (colonIndex <= 0) {
+      skipped += 1;
+      continue;
+    }
+
+    const word = line.slice(0, colonIndex).trim().slice(0, 120);
+    const definition = line.slice(colonIndex + 1).trim().slice(0, 2000);
+    if (!word || !definition) {
+      skipped += 1;
+      continue;
+    }
+
+    const duplicate = (await activeRows(db.vocabulary)).some(
+      (row) => row.word.toLowerCase() === word.toLowerCase(),
+    );
+    if (duplicate) {
+      skipped += 1;
+      continue;
+    }
+
+    await createVocabulary({
+      word,
+      definition,
+      tags: [topic],
+      source: 'Vocabulary pack',
+    });
+    imported += 1;
+  }
+
+  return { imported, skipped };
+}
+
 export async function deleteVocabulary(id: string) {
   const db = getDatabase();
   for (const example of await listExamples(id)) {
