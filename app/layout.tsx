@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { SplashScreen } from '@/components/splash-screen';
+import { SerwistProviderWrapper } from '@/components/providers/serwist-provider-wrapper';
 
 export const metadata: Metadata = {
   title: {
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SplashScreen />
-        {children}
+        <SerwistProviderWrapper>{children}</SerwistProviderWrapper>
       </body>
     </html>
   );
