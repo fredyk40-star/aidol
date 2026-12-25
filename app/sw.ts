@@ -4,6 +4,7 @@ import { defaultCache } from '@serwist/next/worker';
 import {
   ExpirationPlugin,
   NetworkFirst,
+  NetworkOnly,
   Serwist,
   type PrecacheEntry,
   type SerwistGlobalConfig,
@@ -17,6 +18,10 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope;
 
+function isNonCacheablePath(pathname: string): boolean {
+  return pathname.startsWith('/auth/') || pathname.startsWith('/api/') || pathname === '/login';
+}
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST ?? [],
   skipWaiting: true,
@@ -24,11 +29,16 @@ const serwist = new Serwist({
   navigationPreload: true,
   runtimeCaching: [
     {
-      matcher: ({ request }) => request.mode === 'navigate',
+      matcher: ({ url }) => isNonCacheablePath(url.pathname),
+      handler: new NetworkOnly(),
+    },
+    {
+      matcher: ({ request, url }) =>
+        request.mode === 'navigate' && !isNonCacheablePath(url.pathname),
       handler: new NetworkFirst({
-        cacheName: 'aidol-pages-v1',
-        networkTimeoutSeconds: 4,
-        plugins: [new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 30 * 24 * 60 * 60 })],
+        cacheName: 'aidol-pages-v2',
+        networkTimeoutSeconds: 10,
+        plugins: [new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 7 * 24 * 60 * 60 })],
       }),
     },
     ...defaultCache,
@@ -43,6 +53,14 @@ const serwist = new Serwist({
       },
     ],
   },
+});
+
+serwist.setCatchHandler(async ({ request }) => {
+  if (request.destination === 'document' || request.mode === 'navigate') {
+    const offlineResponse = await serwist.matchPrecache('/offline');
+    if (offlineResponse) return offlineResponse;
+  }
+  return Response.error();
 });
 
 serwist.addEventListeners();

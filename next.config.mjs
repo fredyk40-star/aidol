@@ -1,6 +1,7 @@
 import withSerwistInit from '@serwist/next';
 
-const revision = process.env.GIT_REVISION ?? String(Date.now());
+const revision =
+  process.env.GIT_REVISION || process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now());
 
 const withSerwist = withSerwistInit({
   swSrc: 'app/sw.ts',
